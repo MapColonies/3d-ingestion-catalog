@@ -1,3 +1,4 @@
+import { HealthCheck } from '@godaddy/terminus';
 import jsLogger from '@map-colonies/js-logger';
 import { trace } from '@opentelemetry/api';
 import { Connection } from 'typeorm';
@@ -31,7 +32,14 @@ describe('terminus options', function () {
   it('should register only the health check paths', async function () {
     const options = await getOptions();
 
-    expect(Object.keys(options.healthChecks ?? {})).toEqual(['/liveness']);
+    expect(Object.keys(options.healthChecks ?? {})).toEqual(['/liveness', '/readiness']);
+  });
+
+  it('should fail readiness when the database is not connected', async function () {
+    const options = await getOptions();
+    const readinessCheck = options.healthChecks?.['/readiness'] as HealthCheck;
+
+    await expect(readinessCheck({ state: { isShuttingDown: false } })).rejects.toThrow('Problem with connection to DB');
   });
 
   it('should stop tracing and close the database connection when terminus calls onSignal', async function () {

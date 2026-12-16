@@ -35,7 +35,7 @@ export const registerExternalValues = async (options?: RegisterOptions): Promise
     { token: SERVICES.LOGGER, provider: { useValue: logger } },
     { token: SERVICES.TRACER, provider: { useValue: tracer } },
     { token: METADATA_ROUTER_SYMBOL, provider: { useFactory: metadataRouterFactory } },
-    { token: SERVICES.HEALTH_CHECK, provider: { useValue: database.healthCheck } },
+    { token: SERVICES.HEALTH_CHECK, provider: { useValue: database.healthCheck() } },
     { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repository } },
     {
       token: SERVICES.METRICS_REGISTRY,
