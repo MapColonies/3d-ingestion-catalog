@@ -55,10 +55,8 @@ export const registerExternalValues = async (options?: RegisterOptions): Promise
     {
       token: 'onSignal',
       provider: {
-        useValue: {
-          useValue: async (): Promise<void> => {
-            await Promise.all([tracing.stop(), database.shutdown()]);
-          },
+        useValue: async (): Promise<void> => {
+          await Promise.all([tracing.stop(), database.shutdown()]);
         },
       },
     },
