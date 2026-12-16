@@ -51,12 +51,10 @@ export class ConnectionManager {
     return this.connection;
   }
 
-  public shutdown(): () => Promise<void> {
-    return async (): Promise<void> => {
-      if (!this.connection) {
-        throw new AppError('DB', httpStatusCodes.INTERNAL_SERVER_ERROR, 'Problem with connection to DB', false);
-      }
-      await this.connection.close();
-    };
+  public async shutdown(): Promise<void> {
+    if (!this.connection) {
+      throw new AppError('DB', httpStatusCodes.INTERNAL_SERVER_ERROR, 'Problem with connection to DB', false);
+    }
+    await this.connection.close();
   }
 }
