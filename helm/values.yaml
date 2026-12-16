@@ -58,7 +58,7 @@ readinessProbe:
   initialDelaySeconds: 10
   timeoutSeconds: 5
   failureThreshold: 6
-  path: /liveness
+  path: /readiness
 
 postgres:
   host:
