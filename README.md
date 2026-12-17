@@ -3,6 +3,27 @@ A RESTful API for querying 3d metadata
 
 The Catalog service is responsible for managing and providing metadata for models within the system. It serves as a central repository of information about various models, allowing users to easily discover and access the metadata associated with each model.
 
+Requires Node.js 24 (see `.nvmrc`).
+
+----------------------------------------
+
+## Configuration
+Configuration is loaded with [`@map-colonies/config`](https://github.com/MapColonies/config). Without a config server, run with `CONFIG_OFFLINE_MODE=true` and the values come from `config/*.json` and environment variables.
+
+Database environment variables:
+
+| Variable | Config key |
+| --- | --- |
+| `DB_HOST` | `db.host` |
+| `DB_PORT` | `db.port` |
+| `DB_USERNAME` | `db.username` |
+| `DB_PASSWORD` | `db.password` |
+| `DB_NAME` | `db.database` |
+| `DB_ENABLE_SSL_AUTH` | `db.ssl.enabled` |
+| `DB_CA_PATH` | `db.ssl.ca` |
+| `DB_CERT_PATH` | `db.ssl.cert` |
+| `DB_KEY_PATH` | `db.ssl.key` |
+
 ----------------------------------------
 
 ## Run Migrations
@@ -23,21 +44,20 @@ npm run migration:run
 Build the migrations image:
 
 ```sh
-docker build -t 3d-ingestion-catalog:latest -f migrations.Dockerfile .
+docker build -t 3d-ingestion-catalog-migrations:latest -f migrations.Dockerfile .
 ```
 Run image:
 ```sh
-docker run -it --rm --network host 3d-ingestion-catalog:latest
+docker run -it --rm --network host 3d-ingestion-catalog-migrations:latest
 ```
 
 If you want to change the connection properties you can do it via either:
 1. Env variables
 2. Inject a config file based on your environment
 
-
 Via env variables:
 ```sh
-docker run -it -e DB_USERNAME=VALUE  -e DB_PASSWORD=VALUE -e DB_NAME=VALUE -e DB_TYPE=VALUE -e DB_HOST=VALUE -e DB_PORT=VALUE --rm --network host 3d-ingestion-catalog:latest
+docker run -it -e DB_USERNAME=VALUE -e DB_PASSWORD=VALUE -e DB_NAME=VALUE -e DB_HOST=VALUE -e DB_PORT=VALUE --rm --network host 3d-ingestion-catalog-migrations:latest
 ```
 
 Via injecting a config file, assuming you want to run the migrations on your production:
@@ -45,29 +65,20 @@ Via injecting a config file, assuming you want to run the migrations on your pro
 production.json:
 ```json
 {
-  "openapiConfig": {
-    "filePath": "./openapi3.yaml",
-    "basePath": "/docs",
-    "rawPath": "/api",
-    "uiPath": "/api"
-  },
-  "logger": {
-    "level": "info"
-  },
-  "server": {
-    "port": "8085"
-  },
   "db": {
-    "type": "postgres",
+    "host": "localhost",
+    "port": 5432,
     "username": "postgres",
     "password": "postgres",
     "database": "catalog",
-    "port": 5432
+    "ssl": {
+      "enabled": false
+    }
   }
 }
 ```
 ```sh
-docker run -it --rm -e NODE_ENV=production --network host -v /path/to/proudction.json:/usr/app/config/production.json 3d-ingestion-catalog:latest
+docker run -it --rm -e NODE_ENV=production --network host -v /path/to/production.json:/usr/app/config/production.json 3d-ingestion-catalog-migrations:latest
 ```
 -------------------------------------------------------
 
@@ -77,12 +88,17 @@ docker run -it --rm -e NODE_ENV=production --network host -v /path/to/proudction
 npm install
 npm start
 ```
+
 ## Test
-### Integration:
-Test against a postgres db
+The integration tests start the PostGIS container from `docker-compose.yml` on port 5433.
 
 ```sh
-DB_TYPE=postgres DB_HOST=VALUE DB_PORT=VALUE DB_USERNAME=VALUE DB_NAME=VALUE DB_PASSWORD=VALUE npm run test:integration
+npm test
+```
+
+### Integration:
+```sh
+npm run test:integration
 ```
 
 ### Unit:

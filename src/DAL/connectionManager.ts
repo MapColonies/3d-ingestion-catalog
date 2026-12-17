@@ -1,22 +1,16 @@
-import config from 'config';
 import { createConnection, Connection } from 'typeorm';
 import { singleton } from 'tsyringe';
 import httpStatusCodes from 'http-status-codes';
 import { DB_TIMEOUT } from '../common/constants';
 import { promiseTimeout } from '../common/utils/promiseTimeout';
 import { AppError } from '../common/appError';
-import { DbConfig } from '../common/interfaces';
+import type { DbConfig } from '../common/config';
 import { createConnectionOptions } from './createConnectionOptions';
 
 @singleton()
 export class ConnectionManager {
   private static instance: ConnectionManager | null = null;
   private connection: Connection | null = null;
-  private readonly connectionConfig: DbConfig;
-
-  public constructor() {
-    this.connectionConfig = config.get<DbConfig>('db');
-  }
 
   public static getInstance(): ConnectionManager {
     if (!ConnectionManager.instance) {
@@ -37,9 +31,9 @@ export class ConnectionManager {
     };
   };
 
-  public async initializeConnection(): Promise<void> {
+  public async initializeConnection(dbConfig: DbConfig): Promise<void> {
     if (!this.connection) {
-      this.connection = await createConnection(createConnectionOptions(this.connectionConfig));
+      this.connection = await createConnection(createConnectionOptions(dbConfig));
       await this.connection.synchronize();
     }
   }
@@ -51,12 +45,10 @@ export class ConnectionManager {
     return this.connection;
   }
 
-  public shutdown(): () => Promise<void> {
-    return async (): Promise<void> => {
-      if (!this.connection) {
-        throw new AppError('DB', httpStatusCodes.INTERNAL_SERVER_ERROR, 'Problem with connection to DB', false);
-      }
-      await this.connection.close();
-    };
+  public async shutdown(): Promise<void> {
+    if (!this.connection) {
+      throw new AppError('DB', httpStatusCodes.INTERNAL_SERVER_ERROR, 'Problem with connection to DB', false);
+    }
+    await this.connection.close();
   }
 }

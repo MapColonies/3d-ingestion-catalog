@@ -1,27 +1,5 @@
-import { ProductType, RecordStatus } from '@map-colonies/mc-model-types';
-import { Polygon } from 'geojson';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
-
-export interface IServerConfig {
-  port: string;
-}
-
-export interface IConfig {
-  get: <T>(setting: string) => T;
-  has: (setting: string) => boolean;
-}
-
-export interface OpenApiConfig {
-  filePath: string;
-  basePath: string;
-  jsonPath: string;
-  uiPath: string;
-}
-
-export interface DbConfig extends PostgresConnectionOptions {
-  enableSslAuth: boolean;
-  sslPaths: { ca?: string; cert: string; key: string };
-}
+import type { ProductType, RecordStatus } from '@map-colonies/mc-model-types';
+import type { Polygon } from 'geojson';
 
 export interface MetadataParams {
   identifier: string;

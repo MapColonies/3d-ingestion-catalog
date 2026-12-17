@@ -1,9 +1,12 @@
-FROM node:16-slim
+FROM node:24-slim
+
+ENV CONFIG_OFFLINE_MODE=true
 
 WORKDIR /usr/app
 
 COPY ./package*.json ./
-RUN npm install
+COPY .husky/ .husky/
+RUN npm ci
 COPY . .
 
 ENTRYPOINT ["node", "--require", "ts-node/register", "./node_modules/typeorm/cli.js"]
