@@ -1,18 +1,20 @@
+import { vi } from 'vitest';
+
 export const configMock = {
-  get: jest.fn(),
-  has: jest.fn(),
+  get: vi.fn(),
+  has: vi.fn(),
 };
 
 export const repositoryMock = {
-  findOne: jest.fn(),
-  find: jest.fn(),
-  save: jest.fn(),
-  delete: jest.fn(),
-  createQueryBuilder: jest.fn(),
+  findOne: vi.fn(),
+  find: vi.fn(),
+  save: vi.fn(),
+  delete: vi.fn(),
+  createQueryBuilder: vi.fn(),
 };
 
 export const queryMock = {
-  where: jest.fn(),
-  andWhere: jest.fn(),
-  getMany: jest.fn(),
+  where: vi.fn(),
+  andWhere: vi.fn(),
+  getMany: vi.fn(),
 };

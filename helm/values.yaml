@@ -45,6 +45,13 @@ mclabels:
 nodePort: 30030
 replicaCount: 1
 revisionHistoryLimit: 5    # Amount of revisions we keep
+resetOnConfigChange: false
+
+configManagement:
+  offlineMode: true
+  name: '3d-ingestion-catalog'
+  version: 'latest'
+  serverUrl: ''
 
 livenessProbe:
   enabled: true

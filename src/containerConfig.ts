@@ -1,17 +1,15 @@
-import config from 'config';
-import { getOtelMixin } from '@map-colonies/telemetry';
+import { getOtelMixin } from '@map-colonies/tracing-utils';
 import { trace } from '@opentelemetry/api';
-import { DependencyContainer } from 'tsyringe/dist/typings/types';
-import { instanceCachingFactory } from 'tsyringe';
-import jsLogger, { LoggerOptions } from '@map-colonies/js-logger';
-import client from 'prom-client';
+import { Registry } from 'prom-client';
+import type { DependencyContainer } from 'tsyringe/dist/typings/types';
+import { jsLogger } from '@map-colonies/js-logger';
+import { type InjectionObject, registerDependencies } from './common/dependencyRegistration';
 import { SERVICES, SERVICE_NAME } from './common/constants';
-import { tracing } from './common/tracing';
+import { getTracing } from './common/tracing';
+import { getConfig } from './common/config';
 import { Metadata } from './DAL/entities/metadata';
-import { InjectionObject, registerDependencies } from './common/dependencyRegistration';
-import { METADATA_ROUTER_SYMBOL, metadataRouterFactory } from './metadata/routes/metadataRouter';
 import { ConnectionManager } from './DAL/connectionManager';
-import { IConfig } from './common/interfaces';
+import { METADATA_ROUTER_SYMBOL, metadataRouterFactory } from './metadata/routes/metadataRouter';
 
 export interface RegisterOptions {
   override?: InjectionObject<unknown>[];
@@ -19,50 +17,36 @@ export interface RegisterOptions {
 }
 
 export const registerExternalValues = async (options?: RegisterOptions): Promise<DependencyContainer> => {
-  const loggerConfig = config.get<LoggerOptions>('telemetry.logger');
-  const logger = jsLogger({ ...loggerConfig, prettyPrint: loggerConfig.prettyPrint, mixin: getOtelMixin() });
+  const configInstance = getConfig();
 
-  tracing.start();
+  const loggerConfig = configInstance.get('telemetry.logger');
+
+  const logger = await jsLogger({ ...loggerConfig, mixin: getOtelMixin() });
+
   const tracer = trace.getTracer(SERVICE_NAME);
+  const metricsRegistry = new Registry();
+  configInstance.initializeMetrics(metricsRegistry);
 
   const database = ConnectionManager.getInstance();
-  await database.initializeConnection();
-  const connection = database.getConnection();
-  const repository = connection.getRepository(Metadata);
+  await database.initializeConnection(configInstance.get('db'));
+  const repository = database.getConnection().getRepository(Metadata);
 
   const dependencies: InjectionObject<unknown>[] = [
-    { token: SERVICES.CONFIG, provider: { useValue: config } },
+    { token: SERVICES.CONFIG, provider: { useValue: configInstance } },
     { token: SERVICES.LOGGER, provider: { useValue: logger } },
     { token: SERVICES.TRACER, provider: { useValue: tracer } },
-    { token: METADATA_ROUTER_SYMBOL, provider: { useFactory: metadataRouterFactory } },
-    { token: SERVICES.HEALTH_CHECK, provider: { useValue: database.healthCheck } },
+    { token: SERVICES.METRICS, provider: { useValue: metricsRegistry } },
     { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repository } },
-    {
-      token: SERVICES.METRICS_REGISTRY,
-      provider: {
-        useFactory: instanceCachingFactory((container) => {
-          const config = container.resolve<IConfig>(SERVICES.CONFIG);
-
-          if (config.get<boolean>('telemetry.metrics.enabled')) {
-            client.register.setDefaultLabels({
-              app: SERVICE_NAME,
-            });
-            return client.register;
-          }
-        }),
-      },
-    },
+    { token: METADATA_ROUTER_SYMBOL, provider: { useFactory: metadataRouterFactory } },
     {
       token: 'onSignal',
       provider: {
-        useValue: {
-          useValue: async (): Promise<void> => {
-            await Promise.all([tracing.stop(), database.shutdown()]);
-          },
+        useValue: async (): Promise<void> => {
+          await Promise.all([getTracing().stop(), database.shutdown()]);
         },
       },
     },
   ];
 
-  return registerDependencies(dependencies, options?.override, options?.useChild);
+  return Promise.resolve(registerDependencies(dependencies, options?.override, options?.useChild));
 };

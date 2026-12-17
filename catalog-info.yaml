@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: 3d-ingestion-catalog
+  description: A restful API for saving and querying 3d metadata
+  annotations:
+    github.com/project-slug: MapColonies/3d-ingestion-catalog
+  tags:
+    - nodejs
+    - typescript
+    - expressjs
+    - 3d
+spec:
+  type: service
+  lifecycle: production
+  owner: 3d
+  system: 3d
