@@ -34,7 +34,6 @@ export class ConnectionManager {
   public async initializeConnection(dbConfig: DbConfig): Promise<void> {
     if (!this.connection) {
       this.connection = await createConnection(createConnectionOptions(dbConfig));
-      await this.connection.synchronize();
     }
   }
 

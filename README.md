@@ -27,7 +27,7 @@ Database environment variables:
 ----------------------------------------
 
 ## Run Migrations
-Run migrations before you start the app
+Run migrations before you start the app. The service doesn't create or change tables on startup.
 
 ## Migrations Development
 * Update metadata file or change DB details (fakeDB for example)
@@ -90,7 +90,7 @@ npm run start:dev
 ```
 
 ## Test
-The integration tests start the PostGIS container from `docker-compose.yml` on port 5433, and stop it when they finish.
+The integration tests start the PostGIS container from `docker-compose.yml` on port 5433, run the migrations on it, and stop it when they finish.
 
 ```sh
 npm test
