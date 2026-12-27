@@ -15,6 +15,7 @@ const minY = faker.number.int({ min: -180, max: 179 });
 const maxX = faker.number.int({ min: minX, max: 180 });
 const maxY = faker.number.int({ min: minY, max: 180 });
 const WKT_GEOMETRY = `POLYGON ((${minX} ${minY}, ${minX} ${maxY}, ${maxX} ${maxY}, ${maxX} ${minY}, ${minX} ${minY}))`;
+const lowestResolutionMeter = 1;
 const maxResolutionMeter = 8000;
 const noDataAccuracy = 999;
 const maxSE90 = 250;
@@ -50,7 +51,7 @@ function createFootprint(): Polygon {
 }
 
 function createIUpdate(): Partial<IUpdatePayload> {
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const payload: IUpdatePayload = {
     productName: faker.word.sample(),
     description: faker.word.sample(),
@@ -79,7 +80,7 @@ function createIUpdate(): Partial<IUpdatePayload> {
 export const createPayload = (): IPayload => {
   const sourceDateStart = faker.date.past();
   const sourceDateEnd = faker.date.between({ from: sourceDateStart, to: new Date() });
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const record: IPayload = {
     id: faker.string.uuid(),
     productId: undefined,
@@ -122,7 +123,7 @@ export const createPayload = (): IPayload => {
 export const createMetadata = (): Metadata => {
   const sourceDateStart = faker.date.past();
   const sourceDateEnd = faker.date.between({ from: sourceDateStart, to: new Date() });
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const id = faker.word.sample();
   const footprint = FOOTPRINT;
   const wktGeometry = WKT_GEOMETRY;

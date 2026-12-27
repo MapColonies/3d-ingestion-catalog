@@ -1,5 +1,9 @@
-import { upAll } from 'docker-compose';
+import { down, upAll } from 'docker-compose';
 
-export default async function setup(): Promise<void> {
-  await upAll({ log: false });
+export async function setup(): Promise<void> {
+  await upAll({ log: false, commandOptions: ['--wait'] });
+}
+
+export async function teardown(): Promise<void> {
+  await down({ log: false });
 }

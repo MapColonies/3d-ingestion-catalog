@@ -90,7 +90,7 @@ npm run start:dev
 ```
 
 ## Test
-The integration tests start the PostGIS container from `docker-compose.yml` on port 5433.
+The integration tests start the PostGIS container from `docker-compose.yml` on port 5433, and stop it when they finish.
 
 ```sh
 npm test

@@ -6,6 +6,7 @@ import { jsLogger } from '@map-colonies/js-logger';
 import { type InjectionObject, registerDependencies } from './common/dependencyRegistration';
 import { SERVICES, SERVICE_NAME } from './common/constants';
 import { getTracing } from './common/tracing';
+import { waitForShutdown } from './common/shutdown';
 import { getConfig } from './common/config';
 import { Metadata } from './DAL/entities/metadata';
 import { ConnectionManager } from './DAL/connectionManager';
@@ -42,7 +43,7 @@ export const registerExternalValues = async (options?: RegisterOptions): Promise
       token: 'onSignal',
       provider: {
         useValue: async (): Promise<void> => {
-          await Promise.all([getTracing().stop(), database.shutdown()]);
+          await waitForShutdown(logger, [getTracing().stop(), database.shutdown()]);
         },
       },
     },

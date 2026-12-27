@@ -12,7 +12,12 @@ void getApp()
     const config = container.resolve<ConfigType>(SERVICES.CONFIG);
     const port = config.get('server.port');
     const stubHealthCheck = async (): Promise<void> => Promise.resolve();
-    const server = createTerminus(createServer(app), { healthChecks: { [LIVENESS_PATH]: stubHealthCheck }, onSignal: container.resolve('onSignal') });
+    const server = createTerminus(createServer(app), {
+      healthChecks: { [LIVENESS_PATH]: stubHealthCheck },
+      onSignal: container.resolve('onSignal'),
+      useExit0: true,
+      logger: (msg, err) => logger.error({ msg, err }),
+    });
 
     server.listen(port, () => {
       logger.info({ msg: `app started on port ${port}` });
