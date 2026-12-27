@@ -56,7 +56,11 @@ export const registerExternalValues = async (options?: RegisterOptions): Promise
       token: 'onSignal',
       provider: {
         useValue: async (): Promise<void> => {
-          await Promise.all([tracing.stop(), database.shutdown()]);
+          const results = await Promise.allSettled([tracing.stop(), database.shutdown()]);
+          const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason as Error] : []));
+          if (errors.length > 0) {
+            throw new AggregateError(errors, 'shutdown failed');
+          }
         },
       },
     },
