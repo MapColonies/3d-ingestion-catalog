@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { FactoryFunction } from 'tsyringe';
+import type { FactoryFunction } from 'tsyringe';
 import { MetadataController } from '../controllers/metadataController';
 
 const metadataRouterFactory: FactoryFunction<Router> = (dependencyContainer) => {

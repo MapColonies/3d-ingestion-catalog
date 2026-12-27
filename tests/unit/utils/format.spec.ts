@@ -1,4 +1,5 @@
-import { Link } from '@map-colonies/mc-model-types';
+import { describe, it, expect } from 'vitest';
+import type { Link } from '@map-colonies/mc-model-types';
 import { deserializeLinks, formatStrings, linksToString } from '../../../src/common/utils/format';
 
 describe('format tests', () => {

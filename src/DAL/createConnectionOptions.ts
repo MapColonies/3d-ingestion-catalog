@@ -1,18 +1,25 @@
-import { readFileSync } from 'fs';
-import { ConnectionOptions } from 'typeorm';
-import { DbConfig } from '../common/interfaces';
+import { readFileSync } from 'node:fs';
+import type { ConnectionOptions } from 'typeorm';
+import type { DbConfig } from '../common/config';
 import { Metadata } from './entities/metadata';
 
 export const createConnectionOptions = (dbConfig: DbConfig): ConnectionOptions => {
-  const ENTITIES_DIRS = [Metadata, 'src/DAL/entities/*.ts'];
-  const { enableSslAuth, sslPaths, ...connectionOptions } = dbConfig;
-  if (enableSslAuth) {
-    connectionOptions.password = undefined;
-    connectionOptions.ssl = {
-      key: readFileSync(sslPaths.key),
-      cert: readFileSync(sslPaths.cert),
-      ...(sslPaths.ca !== undefined && sslPaths.ca !== '' ? { ca: readFileSync(sslPaths.ca) } : { rejectUnauthorized: false }),
+  const { ssl, ...connectionOptions } = dbConfig;
+  const options: ConnectionOptions = {
+    type: 'postgres',
+    entities: [Metadata],
+    ...connectionOptions,
+  };
+  if (ssl.enabled) {
+    return {
+      ...options,
+      password: undefined,
+      ssl: {
+        key: readFileSync(ssl.key),
+        cert: readFileSync(ssl.cert),
+        ...(ssl.ca !== undefined && ssl.ca !== '' ? { ca: readFileSync(ssl.ca) } : { rejectUnauthorized: false }),
+      },
     };
   }
-  return { entities: ENTITIES_DIRS, ...connectionOptions };
+  return options;
 };

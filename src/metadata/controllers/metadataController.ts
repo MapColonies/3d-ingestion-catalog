@@ -1,12 +1,12 @@
-import { Logger } from '@map-colonies/js-logger';
+import type { Logger } from '@map-colonies/js-logger';
 import { RequestHandler } from 'express';
 import httpStatus from 'http-status-codes';
 import { injectable, inject } from 'tsyringe';
 import { SERVICES } from '../../common/constants';
 import { MetadataManager } from '../models/metadataManager';
 import { Metadata } from '../../DAL/entities/metadata';
-import { IFindRecordsPayload, IUpdatePayload, IUpdateStatus, LogContext, MetadataParams } from '../../common/interfaces';
-import { IPayload } from '../../common/types';
+import type { IFindRecordsPayload, IUpdatePayload, IUpdateStatus, LogContext, MetadataParams } from '../../common/interfaces';
+import type { IPayload } from '../../common/types';
 
 type GetAllRequestHandler = RequestHandler<undefined, Metadata[]>;
 type GetRequestHandler = RequestHandler<MetadataParams, Metadata, number>;
@@ -21,7 +21,10 @@ type UpdateStatusRequestHandler = RequestHandler<MetadataParams, Metadata, IUpda
 export class MetadataController {
   private readonly logContext: LogContext;
 
-  public constructor(@inject(SERVICES.LOGGER) private readonly logger: Logger, @inject(MetadataManager) private readonly manager: MetadataManager) {
+  public constructor(
+    @inject(SERVICES.LOGGER) private readonly logger: Logger,
+    @inject(MetadataManager) private readonly manager: MetadataManager
+  ) {
     this.logContext = {
       fileName: __filename,
       class: MetadataController.name,

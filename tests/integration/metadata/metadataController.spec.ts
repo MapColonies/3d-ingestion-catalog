@@ -1,15 +1,17 @@
-import jsLogger from '@map-colonies/js-logger';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { jsLogger } from '@map-colonies/js-logger';
 import { faker } from '@faker-js/faker';
 import { trace } from '@opentelemetry/api';
 import httpStatusCodes from 'http-status-codes';
 import { register } from 'prom-client';
-import { Metadata } from '../../../src/DAL/entities/metadata';
+import type { Metadata } from '../../../src/DAL/entities/metadata';
 import { createUuid, createMetadata, createPayload, createUpdatePayload, createUpdateStatus } from '../../helpers/helpers';
 import { SERVICES } from '../../../src/common/constants';
-import { IFindRecordsPayload, IUpdatePayload, IUpdateStatus } from '../../../src/common/interfaces';
-import { IPayload } from '../../../src/common/types';
+import type { IFindRecordsPayload, IUpdatePayload, IUpdateStatus } from '../../../src/common/interfaces';
+import type { IPayload } from '../../../src/common/types';
 import { repositoryMock } from '../../helpers/mockCreators';
 import { getApp } from '../../../src/app';
+import { initConfig } from '../../../src/common/config';
 import { ConnectionManager } from '../../../src/DAL/connectionManager';
 import { MetadataRequestSender } from './helpers/requestSender';
 
@@ -20,10 +22,14 @@ async function clearRecords(): Promise<void> {
 describe('MetadataController', function () {
   let requestSender: MetadataRequestSender;
 
+  beforeAll(async function () {
+    await initConfig(true);
+  });
+
   beforeEach(async function () {
-    const app = await getApp({
+    const [app] = await getApp({
       override: [
-        { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+        { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
         { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
       ],
       useChild: true,
@@ -36,9 +42,9 @@ describe('MetadataController', function () {
 
   afterEach(() => {
     register.clear();
-    jest.clearAllMocks();
-    jest.resetAllMocks();
-    jest.restoreAllMocks();
+    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('GET /metadata', function () {
@@ -63,15 +69,11 @@ describe('MetadataController', function () {
       });
     });
 
-    describe('Bad Path 😡', function () {
-      // No bad paths here!
-    });
-
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -128,9 +130,9 @@ describe('MetadataController', function () {
 
     describe('Bad Path 😡', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -146,9 +148,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -194,9 +196,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -239,9 +241,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -372,9 +374,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -508,9 +510,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       it('should return 500 status code if a db exception happens', async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -549,15 +551,11 @@ describe('MetadataController', function () {
       });
     });
 
-    describe('Bad Path 😡', function () {
-      // No bad paths here!
-    });
-
     describe('Sad Path 😥', function () {
       beforeEach(async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.TRACER, provider: { useValue: trace.getTracer('testTracer') } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
@@ -646,9 +644,9 @@ describe('MetadataController', function () {
 
     describe('Sad Path 😥', function () {
       beforeEach(async function () {
-        const app = await getApp({
+        const [app] = await getApp({
           override: [
-            { token: SERVICES.LOGGER, provider: { useValue: jsLogger({ enabled: false }) } },
+            { token: SERVICES.LOGGER, provider: { useValue: await jsLogger({ enabled: false }) } },
             { token: SERVICES.METADATA_REPOSITORY, provider: { useValue: repositoryMock } },
           ],
           useChild: true,

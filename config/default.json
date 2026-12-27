@@ -6,20 +6,21 @@
     "uiPath": "/api"
   },
   "telemetry": {
-    "logger": {
-      "level": "debug",
-      "prettyPrint": false
-    },
+    "metrics": {},
     "tracing": {
-      "enabled": true,
-      "url": "http://localhost:4318/v1/traces"
+      "isEnabled": false
     },
-    "metrics": {
-      "enabled": true
+    "shared": {},
+    "logger": {
+      "level": "info",
+      "prettyPrint": false,
+      "opentelemetryOptions": {
+        "enabled": false
+      }
     }
   },
   "server": {
-    "port": "8081",
+    "port": 8081,
     "request": {
       "payload": {
         "limit": "1mb"
@@ -33,17 +34,13 @@
     }
   },
   "db": {
-    "type": "postgres",
     "host": "127.0.0.1",
     "port": 5432,
     "username": "postgres",
     "password": "postgres",
     "database": "3d-catalog-manager-dev",
-    "enableSslAuth": false,
-    "sslPaths": {
-      "ca": "",
-      "key": "",
-      "cert": ""
+    "ssl": {
+      "enabled": false
     }
   }
 }

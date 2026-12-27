@@ -1,4 +1,5 @@
-import jsLogger from '@map-colonies/js-logger';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { jsLogger } from '@map-colonies/js-logger';
 import { QueryFailedError } from 'typeorm';
 import httpStatus from 'http-status-codes';
 import { trace } from '@opentelemetry/api';
@@ -10,14 +11,14 @@ import { AppError } from '../../../../src/common/appError';
 let metadataManager: MetadataManager;
 
 describe('MetadataManager', () => {
-  beforeEach(() => {
-    metadataManager = new MetadataManager(jsLogger({ enabled: false }), trace.getTracer('testTracer'), repositoryMock as never);
+  beforeEach(async () => {
+    metadataManager = new MetadataManager(await jsLogger({ enabled: false }), trace.getTracer('testTracer'), repositoryMock as never);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.resetAllMocks();
-    jest.restoreAllMocks();
+    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('getAll tests', () => {
@@ -226,8 +227,8 @@ describe('MetadataManager', () => {
     it('returns record if paramters are included', async () => {
       const metadata = createMetadata();
       repositoryMock.createQueryBuilder.mockReturnValue(queryMock);
-      queryMock.where.mockImplementation();
-      queryMock.andWhere.mockImplementation();
+      queryMock.where.mockImplementation(() => undefined);
+      queryMock.andWhere.mockImplementation(() => undefined);
       queryMock.getMany.mockResolvedValue([metadata]);
 
       const response = await metadataManager.findRecords({
@@ -246,8 +247,8 @@ describe('MetadataManager', () => {
     it('returns empty array if productName is not exists', async () => {
       const metadata = createMetadata();
       repositoryMock.createQueryBuilder.mockReturnValue(queryMock);
-      queryMock.where.mockImplementation();
-      queryMock.andWhere.mockImplementation();
+      queryMock.where.mockImplementation(() => undefined);
+      queryMock.andWhere.mockImplementation(() => undefined);
       queryMock.getMany.mockResolvedValue([]);
 
       const response = await metadataManager.findRecords({

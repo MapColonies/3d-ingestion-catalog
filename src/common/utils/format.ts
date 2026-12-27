@@ -1,6 +1,6 @@
-import { Link } from '@map-colonies/mc-model-types';
-import { IUpdatePayload } from '../interfaces';
-import { IPayload } from '../types';
+import type { Link } from '@map-colonies/mc-model-types';
+import type { IUpdatePayload } from '../interfaces';
+import type { IPayload } from '../types';
 
 export const deserializeLinks = (linksStr: string | undefined): Link[] => {
   if (linksStr == undefined) {

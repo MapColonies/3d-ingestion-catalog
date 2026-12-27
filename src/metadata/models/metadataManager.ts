@@ -1,18 +1,18 @@
-import { Logger } from '@map-colonies/js-logger';
+import type { Logger } from '@map-colonies/js-logger';
 import { inject, injectable } from 'tsyringe';
 import httpStatus from 'http-status-codes';
 import { Repository } from 'typeorm';
 import { bbox } from '@turf/turf';
 import wkt from 'terraformer-wkt-parser';
-import { Tracer, trace } from '@opentelemetry/api';
-import { THREE_D_CONVENTIONS } from '@map-colonies/telemetry/conventions';
-import { withSpanAsyncV4, withSpanV4 } from '@map-colonies/telemetry';
+import { type Tracer, trace } from '@opentelemetry/api';
+import { THREE_D_CONVENTIONS } from '@map-colonies/semantic-conventions';
+import { withSpanAsyncV4, withSpanV4 } from '@map-colonies/tracing-utils';
 import { RecordStatus } from '@map-colonies/mc-model-types';
 import { SERVICES } from '../../common/constants';
-import { IFindRecordsPayload, IUpdateMetadata, IUpdatePayload, IUpdateStatus, LogContext } from '../../common/interfaces';
+import type { IFindRecordsPayload, IUpdateMetadata, IUpdatePayload, IUpdateStatus, LogContext } from '../../common/interfaces';
 import { formatStrings, linksToString } from '../../common/utils/format';
 import { AppError } from '../../common/appError';
-import { IPayload } from '../../common/types';
+import type { IPayload } from '../../common/types';
 import { Metadata } from '../../DAL/entities/metadata';
 
 @injectable()

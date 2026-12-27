@@ -1,19 +1,21 @@
-import RandExp from 'randexp';
+import type { Polygon } from 'geojson';
+import randExp from 'randexp';
 import { RecordType, ProductType, RecordStatus } from '@map-colonies/mc-model-types';
 import { faker } from '@faker-js/faker';
 import { polygon, randomPolygon } from '@turf/turf';
-import { Metadata } from '../../src/DAL/entities/metadata';
-import { IUpdatePayload, IUpdateStatus } from '../../src/common/interfaces';
-import { IPayload } from '../../src/common/types';
+import type { Metadata } from '../../src/DAL/entities/metadata';
+import type { IUpdatePayload, IUpdateStatus } from '../../src/common/interfaces';
+import type { IPayload } from '../../src/common/types';
 import { linksToString } from '../../src/common/utils/format';
 
-const productBoundingBoxHelper = new RandExp('^([-+]?(0|[1-9]\\d*)(\\.\\d+)?,){3}[-+]?(0|[1-9]\\d*)(\\.\\d+)?$').gen();
+const productBoundingBoxHelper = randExp.randexp('^([-+]?(0|[1-9]\\d*)(\\.\\d+)?,){3}[-+]?(0|[1-9]\\d*)(\\.\\d+)?$');
 
 const minX = faker.number.int({ min: -180, max: 179 });
 const minY = faker.number.int({ min: -180, max: 179 });
 const maxX = faker.number.int({ min: minX, max: 180 });
 const maxY = faker.number.int({ min: minY, max: 180 });
 const WKT_GEOMETRY = `POLYGON ((${minX} ${minY}, ${minX} ${maxY}, ${maxX} ${maxY}, ${maxX} ${minY}, ${minX} ${minY}))`;
+const lowestResolutionMeter = 1;
 const maxResolutionMeter = 8000;
 const noDataAccuracy = 999;
 const maxSE90 = 250;
@@ -40,13 +42,16 @@ const FOOTPRINT = polygon([
   ],
 ]).geometry;
 
-// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-function createFootprint() {
-  return randomPolygon().features[0].geometry;
+function createFootprint(): Polygon {
+  const [feature] = randomPolygon().features;
+  if (feature === undefined) {
+    throw new Error('failed to create a random polygon');
+  }
+  return feature.geometry;
 }
 
 function createIUpdate(): Partial<IUpdatePayload> {
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const payload: IUpdatePayload = {
     productName: faker.word.sample(),
     description: faker.word.sample(),
@@ -75,7 +80,7 @@ function createIUpdate(): Partial<IUpdatePayload> {
 export const createPayload = (): IPayload => {
   const sourceDateStart = faker.date.past();
   const sourceDateEnd = faker.date.between({ from: sourceDateStart, to: new Date() });
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const record: IPayload = {
     id: faker.string.uuid(),
     productId: undefined,
@@ -118,7 +123,7 @@ export const createPayload = (): IPayload => {
 export const createMetadata = (): Metadata => {
   const sourceDateStart = faker.date.past();
   const sourceDateEnd = faker.date.between({ from: sourceDateStart, to: new Date() });
-  const minResolutionMeter = faker.number.int({ max: maxResolutionMeter });
+  const minResolutionMeter = faker.number.int({ min: lowestResolutionMeter, max: maxResolutionMeter });
   const id = faker.word.sample();
   const footprint = FOOTPRINT;
   const wktGeometry = WKT_GEOMETRY;

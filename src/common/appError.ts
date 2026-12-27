@@ -1,7 +1,7 @@
-import { StatusCodes } from 'http-status-codes';
+import type { StatusCodes } from 'http-status-codes';
 
 export class AppError extends Error {
-  public readonly name: string;
+  public override readonly name: string;
   public readonly status: StatusCodes;
   public readonly isOperational: boolean;
 
