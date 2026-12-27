@@ -67,9 +67,9 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7
       - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/node@master
+        uses: snyk/actions/node@v1.0.0
         continue-on-error: true
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Test Reporters Node-${{ matrix.node }}
-          path: reports/**
+          path: coverage/**
 
   build_docker_image:
     runs-on: ubuntu-latest

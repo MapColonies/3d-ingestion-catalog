@@ -1,14 +1,5 @@
 {
   "extends": "@map-colonies/tsconfig/tsconfig-app",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@src/*": ["src/*"],
-      "@tests/*": ["tests/*"],
-      "@common/*": ["src/common/*"],
-      "@openapi": ["src/openapi"]
-    }
-  },
   "include": ["src", "tests", "ormconfig.ts"],
   "exclude": ["node_modules", "dist"]
 }

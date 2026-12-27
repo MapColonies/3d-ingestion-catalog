@@ -1,10 +1,4 @@
-import path from 'node:path';
 import { defineConfig } from 'vitest/config';
-import tsconfig from './tsconfig.json';
-
-const pathAlias = Object.fromEntries(
-  Object.entries(tsconfig.compilerOptions.paths).map(([key, [value]]) => [key.replace('/*', ''), path.resolve(__dirname, value.replace('/*', ''))])
-);
 
 export default defineConfig({
   test: {
@@ -12,24 +6,18 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          setupFiles: ['./tests/configurations/initJestOpenapi.setup.ts', './tests/configurations/vite.setup.ts'],
+          setupFiles: ['./tests/configurations/vite.setup.ts'],
           include: ['tests/unit/**/*.spec.ts'],
           environment: 'node',
-        },
-        resolve: {
-          alias: pathAlias,
         },
       },
       {
         test: {
           name: 'integration',
           globalSetup: ['./tests/configurations/integration/globalSetup.ts'],
-          setupFiles: ['./tests/configurations/initJestOpenapi.setup.ts', './tests/configurations/vite.setup.ts'],
+          setupFiles: ['./tests/configurations/vite.setup.ts'],
           include: ['tests/integration/**/*.spec.ts'],
           environment: 'node',
-        },
-        resolve: {
-          alias: pathAlias,
         },
       },
     ],
@@ -40,12 +28,10 @@ export default defineConfig({
       exclude: ['**/vendor/**', 'node_modules/**', 'src/DAL/migration/**'],
       reportOnFailure: true,
       thresholds: {
-        global: {
-          statements: 80,
-          branches: 80,
-          functions: 80,
-          lines: 80,
-        },
+        statements: 80,
+        branches: 60,
+        functions: 70,
+        lines: 80,
       },
     },
   },

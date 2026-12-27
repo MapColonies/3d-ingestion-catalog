@@ -86,7 +86,7 @@ docker run -it --rm -e NODE_ENV=production --network host -v /path/to/production
 
 ```sh
 npm install
-npm start
+npm run start:dev
 ```
 
 ## Test
