@@ -20,7 +20,6 @@
     "migration:create": "npm run typeorm migration:generate -- -n v2ProfileFinal",
     "migration:run": "npm run typeorm migration:run",
     "migration:revert": "npm run typeorm migration:revert",
-    "schema:sync": "npm run typeorm schema:sync",
     "prebuild": "npm run clean",
     "build": "tsc --project tsconfig.build.json && npm run assets:copy",
     "start": "npm run build && cd dist && node --import ./instrumentation.mjs ./index.js",

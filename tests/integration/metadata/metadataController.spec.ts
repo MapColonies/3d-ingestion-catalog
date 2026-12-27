@@ -108,23 +108,15 @@ describe('MetadataController', function () {
         expect(response.status).toBe(httpStatusCodes.OK);
         expect(response.body).toHaveLength(1);
 
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete response.body[0]?.footprint;
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete createResponse.body?.footprint;
-
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete response.body[0]?.anyText;
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete createResponse.body?.anyText;
-
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete response.body[0]?.anyTextTsvector;
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        delete createResponse.body?.anyTextTsvector;
-
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        expect(createResponse.body).toEqual(response.body[0]);
+        const createdRecord = createResponse.body as Metadata;
+        const [foundRecord] = response.body as Metadata[];
+        const fieldsFilledByTheDatabase = {
+          footprint: expect.anything() as unknown,
+          anyText: expect.any(String) as unknown,
+          anyTextTsvector: expect.any(String) as unknown,
+          wkbGeometry: expect.objectContaining({ type: 'Polygon' }) as unknown,
+        };
+        expect(foundRecord).toEqual({ ...createdRecord, ...fieldsFilledByTheDatabase });
       });
     });
 
